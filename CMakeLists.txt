@@ -80,9 +80,32 @@ target_include_directories(patronus_profiling PUBLIC src)
 
 target_link_libraries(patronus_profiling PRIVATE patronus_warnings)
 
+# --- JSON parser --------------------------------------------------------
+# Header-only (JsonParser.h includes JsonParser.inl), so an INTERFACE
+# library: nothing of its own to compile, it only hands the src/ include
+# root to whoever links it. Headers are included as
+# "core/file_parsers/<...>.h" and "core/Types/<name>.h".
+add_library(patronus_json INTERFACE)
+
+target_include_directories(patronus_json INTERFACE src)
+
+# --- File system --------------------------------------------------------
+# FileSystem.h declares ReadFile(); FileSystem_Std.cpp defines it on top of
+# std::filesystem. Its own library so a test can read files from disk
+# without linking the app.
+add_library(patronus_file_system STATIC
+  src/platform/file_system/FileBuffer.cpp
+  src/platform/std/FileSystem_Std.cpp
+)
+
+target_include_directories(patronus_file_system PUBLIC src)
+
+target_link_libraries(patronus_file_system PRIVATE patronus_warnings)
+
 # --- Tests --------------------------------------------------------------
 # Framework-free C++ tests live under tests/, mirroring the src/ layout,
-# one executable per module. CI runs them next to the smoke test.
+# one executable per module. New tests are declared in tests/CMakeLists.txt
+# and its subfolders; only PatronusFrameTimingWriterTest runs in CI so far.
 add_executable(PatronusFrameTimingWriterTest
   tests/profiling/FrameTimingWriterTest.cpp
 )
@@ -92,45 +115,13 @@ target_link_libraries(PatronusFrameTimingWriterTest PRIVATE
   patronus_warnings
 )
 
-# --- VFX system (skeleton) ----------------------------------------------
-# src/renderer/vfx/ is the data-driven particle system described in
-# docs/adr/0010-data-driven-emitters.md. The skeleton
-# (structs, classes, empty functions) was written by Claude under a
-# one-time authorised exception recorded in each file header; every body
-# is written by the user. It is a static library so the format check and
-# /W4 /WX apply to it from day one (src/core/ is still excluded from both,
-# see .clang-format-ignore), and so D3D12HelloTriangle can adopt it
-# incrementally.
-add_library(patronus_vfx STATIC
-  src/renderer/vfx/SpellAsset.cpp
-  src/renderer/vfx/SpellInstance.cpp
-  src/renderer/vfx/VfxResources.cpp
-  src/renderer/vfx/VfxPipeline.cpp
-  src/renderer/vfx/VfxSystem.cpp
-)
+# enable_testing() rather than include(CTest): the latter also adds the
+# BUILD_TESTING option and the CDash dashboard targets (Experimental,
+# Nightly, ...), none of which this project uses. Must come before
+# add_subdirectory(tests) so the add_test() calls in there are picked up.
+enable_testing()
 
-target_compile_definitions(patronus_vfx PUBLIC
-  UNICODE
-  _UNICODE
-  WIN32_LEAN_AND_MEAN
-  NOMINMAX
-)
-
-# Headers are included as "renderer/vfx/<name>.h" from the src/ root, so a
-# file's path says where it lives without relative ../ chains.
-target_include_directories(patronus_vfx PUBLIC
-  src
-  "${PATRONUS_AGILITY_SDK_INCLUDE_DIR}"
-)
-
-target_link_libraries(patronus_vfx
-  PUBLIC
-    D3D12MemoryAllocator # VfxResources.h holds D3D12MA::Allocation handles
-    d3d12.lib
-    dxguid.lib
-  PRIVATE
-    patronus_warnings
-)
+add_subdirectory(tests)
 
 # --- D3D12HelloTriangle -------------------------------------------------
 # Microsoft's sample from DirectX-Graphics-Samples, copied into src/core/ by
@@ -194,7 +185,6 @@ target_include_directories(D3D12HelloTriangle PRIVATE
 )
 
 target_link_libraries(D3D12HelloTriangle PRIVATE
-  patronus_vfx
   patronus_profiling
   imgui # debug UI; brings its own include dirs and imm32/d3d12 links
   d3d12.lib

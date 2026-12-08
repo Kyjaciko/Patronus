@@ -33,6 +33,35 @@
       "displayName": "RelWithDebInfo (profiling config)",
       "configurePreset": "windows",
       "configuration": "RelWithDebInfo"
+    },
+    {
+      "name": "file-system",
+      "displayName": "Debug, file_system tests only",
+      "configurePreset": "windows",
+      "configuration": "Debug",
+      "targets": ["patronus_file_system_tests"]
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "file-system",
+      "displayName": "Debug, file_system tests",
+      "configurePreset": "windows",
+      "configuration": "Debug",
+      "filter": { "include": { "label": "^file_system$" } },
+      "output": { "verbosity": "verbose" },
+      "execution": { "noTestsAction": "error" }
+    }
+  ],
+  "workflowPresets": [
+    {
+      "name": "file-system",
+      "displayName": "Configure, build and run the file_system tests (Debug)",
+      "steps": [
+        { "type": "configure", "name": "windows" },
+        { "type": "build", "name": "file-system" },
+        { "type": "test", "name": "file-system" }
+      ]
     }
   ]
 }
