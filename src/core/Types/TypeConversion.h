@@ -1,5 +1,6 @@
 #pragma once
 
+#include <concepts>
 #include <optional>
 #include <charconv>
 
@@ -9,10 +10,11 @@ namespace patronus::conversion
 {
 
   template <typename T>
+  concept Numeric = std::is_arithmetic_v<T> && !std::is_same_v<std::remove_cv_t<T>, bool> && !std::is_same_v<std::remove_cv_t<T>, char>;
+
+  template <Numeric T>
   [[nodiscard]] inline std::optional<T> StringToNumber(const StringView& string_view) noexcept
   {
-    static_assert(std::is_arithmetic_v<T> && !std::is_same_v<T, bool> && !std::is_same_v<T, char>, "The type has to be numeric!");
-
     T number{};
     auto [ptr, error] = std::from_chars(string_view.data(), string_view.data() + string_view.size(), number);
 
