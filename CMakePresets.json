@@ -35,32 +35,32 @@
       "configuration": "RelWithDebInfo"
     },
     {
-      "name": "file-system",
-      "displayName": "Debug, file_system tests only",
+      "name": "file-parsers",
+      "displayName": "Debug, file_parsers tests only",
       "configurePreset": "windows",
       "configuration": "Debug",
-      "targets": ["patronus_file_system_tests"]
+      "targets": ["patronus_file_parser_tests"]
     }
   ],
   "testPresets": [
     {
-      "name": "file-system",
-      "displayName": "Debug, file_system tests",
+      "name": "file-parsers",
+      "displayName": "Debug, file_parsers tests",
       "configurePreset": "windows",
       "configuration": "Debug",
-      "filter": { "include": { "label": "^file_system$" } },
+      "filter": { "include": { "label": "^file_parsers$" } },
       "output": { "verbosity": "verbose" },
       "execution": { "noTestsAction": "error" }
     }
   ],
   "workflowPresets": [
     {
-      "name": "file-system",
-      "displayName": "Configure, build and run the file_system tests (Debug)",
+      "name": "file-parsers",
+      "displayName": "Configure, build and run the file_parsers tests (Debug)",
       "steps": [
         { "type": "configure", "name": "windows" },
-        { "type": "build", "name": "file-system" },
-        { "type": "test", "name": "file-system" }
+        { "type": "build", "name": "file-parsers" },
+        { "type": "test", "name": "file-parsers" }
       ]
     }
   ]
