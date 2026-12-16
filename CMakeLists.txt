@@ -89,6 +89,19 @@ add_library(patronus_json INTERFACE)
 
 target_include_directories(patronus_json INTERFACE src)
 
+# --- glTF handler -------------------------------------------------------
+# Gltf2Handler receives the JSON parser's callbacks and fills a glTF 2.0
+# document. GltfHandler.h does not include the parser, so this library does
+# not link patronus_json: whoever runs the parse links both. Its own library
+# so a test can link it without the app.
+add_library(patronus_gltf STATIC
+  src/core/file_parsers/glTF/GltfHandler.cpp
+)
+
+target_include_directories(patronus_gltf PUBLIC src)
+
+target_link_libraries(patronus_gltf PRIVATE patronus_warnings)
+
 # --- File system --------------------------------------------------------
 # FileSystem.h declares ReadFile(); FileSystem_Std.cpp defines it on top of
 # std::filesystem. Its own library so a test can read files from disk
